@@ -11,6 +11,7 @@ void selectBatch() {
     cout << "=== Available Batches===" << endl;
     cout << "1. Academic Batch : 2024-2028" << endl;
     cout << "2. Academic Batch : 2025-2029" << endl;
+    cout << "3. Academic Batch : 2026-2030" << endl;
    
     
     cout << "Choose Batch: ";
@@ -23,6 +24,9 @@ void selectBatch() {
 
         case 2:
         selectBranch(2025);
+
+        case 3:
+        selectBranch(2026);
 
         default:
         cout << "Invalid Choice" << endl;
