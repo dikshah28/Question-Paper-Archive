@@ -133,15 +133,14 @@ const std::string cachedCatalog = buildCatalog().dump();
 
         const std::string subject = subjectValue;
 
-        const std::string path =
-            "papers/" +
-            std::to_string(batch) + "-" +
-            std::to_string(batch + 4) + "/" +
-            branch + "/" +
-            "semester" +
-            std::to_string(semester) + "/" +
-            examType + "/" +
-            subject + ".pdf";
+       const std::string path =
+        "papers/" +
+        batch + "/" +
+        branch + "/" +
+        "semester" +
+        std::to_string(semester) + "/" +
+        examType + "/" +
+        subject + ".pdf";
 
         std::cout << "Paper Path: " << path << std::endl;
 
