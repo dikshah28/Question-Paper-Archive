@@ -185,7 +185,11 @@ async function selectSubject() {
             return;
         }
 
-        const paperUrl = new URL(`${API_BASE}/api/paper/${batch}/${encodeURIComponent(branch)}/${semester}/${encodeURIComponent(examType)}`);
+
+    const paperUrl = new URL(
+        `${API_BASE}/api/paper/${batch}/${encodeURIComponent(branch)}/${semester}/${encodeURIComponent(examType)}`
+    );
+
 
         paperUrl.searchParams.set("subject", subject);
 

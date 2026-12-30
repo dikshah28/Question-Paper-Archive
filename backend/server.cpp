@@ -35,7 +35,7 @@ crow::json::wvalue buildCatalog()
         if (batchFolder.size() < 4)
             continue;
 
-        std::string batch = batchFolder.substr(0, 4);
+        std::string batch = batchFolder;
 
         for (const auto& branchEntry :
              fs::directory_iterator(batchEntry.path()))
