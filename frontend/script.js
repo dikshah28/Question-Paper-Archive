@@ -127,10 +127,10 @@ async function loadSubjects() {
         const catalog = await fetchCatalog();
 
         // Convert a batch such as "2024-2028" to the catalog key "2024".
-        const batchStart = batch.split("-")[0];
+       const batchStart = batch.split("-")[0];
 
         const subjects =
-            catalog[batchStart]?.[branch]?.[semester]?.[examType] ?? [];
+           catalog[batch]?.[branch]?.[semester]?.[examType] ?? [];
 
         subjectDropdown.replaceChildren(
             new Option(
@@ -177,7 +177,7 @@ async function selectSubject() {
         const batchStart = batch.split("-")[0];
 
         const availableSubjects =
-            catalog[batchStart]?.[branch]?.[semester]?.[examType] ?? [];
+            catalog[batch]?.[branch]?.[semester]?.[examType] ?? [];
 
         if (!availableSubjects.includes(subject)) {
             alert("This paper is not available for the selected exam.");

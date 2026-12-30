@@ -135,13 +135,13 @@ CROW_ROUTE(app, "/api/paper/<string>/<string>/<int>/<string>")
     const std::string subject = subjectValue;
 
     const std::string path =
-        "papers/" +
-        batch + "/" +
-        branch + "/" +
-        "semester" +
-        std::to_string(semester) + "/" +
-        examType + "/" +
-        subject + ".pdf";
+    "papers/" +
+    batch + "/" +
+    branch + "/" +
+    "semester" +
+    std::to_string(semester) + "/" +
+    examType + "/" +
+    subject + ".pdf";
 
     std::cout << "Paper Path: " << path << std::endl;
 
