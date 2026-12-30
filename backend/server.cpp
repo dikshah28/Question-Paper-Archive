@@ -115,10 +115,10 @@ const std::string cachedCatalog = buildCatalog().dump();
         return "Question Paper Archive Backend is working!";
     });
 
-    CROW_ROUTE(app, "/api/paper/<int>/<string>/<int>/<string>")
+    CROW_ROUTE(app, "/api/paper/<string>/<string>/<int>/<string>")
     ([](
         const crow::request& req,
-        int batch,
+        std::string batch,
         std::string branch,
         int semester,
         std::string examType
@@ -164,108 +164,28 @@ const std::string cachedCatalog = buildCatalog().dump();
         return response;
     });
 
-    CROW_ROUTE(app, "/api/catalog")
-    ([]()
-    {
-        crow::json::wvalue catalog = crow::json::wvalue::empty_object();
-        catalog["papers"] = crow::json::wvalue::empty_object();
+CROW_ROUTE(app, "/api/catalog")
+([&cachedCatalog]()
+{
+    crow::response response(cachedCatalog);
 
-        const fs::path papersRoot = "papers";
-       
+    response.set_header(
+        "Content-Type",
+        "application/json"
+    );
 
-        if (fs::exists(papersRoot) && fs::is_directory(papersRoot))
-        {
-            for (const auto& batchEntry : fs::directory_iterator(papersRoot))
-            {
-                if (!batchEntry.is_directory())
-                {
-                    continue;
-                }
+    response.set_header(
+        "Access-Control-Allow-Origin",
+        "*"
+    );
 
-                const std::string batchFolder =
-                    batchEntry.path().filename().string();
+    response.set_header(
+        "Cache-Control",
+        "public, max-age=300"
+    );
 
-                if (batchFolder.size() < 4)
-                {
-                    continue;
-                }
-
-                const std::string batch = batchFolder.substr(0, 4);
-
-                for (const auto& branchEntry :
-                     fs::directory_iterator(batchEntry.path()))
-                {
-                    if (!branchEntry.is_directory())
-                    {
-                        continue;
-                    }
-
-                    const std::string branch =
-                        branchEntry.path().filename().string();
-
-                    for (const auto& semesterEntry :
-                         fs::directory_iterator(branchEntry.path()))
-                    {
-                        if (!semesterEntry.is_directory())
-                        {
-                            continue;
-                        }
-
-                        const std::string semesterFolder =
-                            semesterEntry.path().filename().string();
-
-                        if (semesterFolder.rfind("semester", 0) != 0)
-                        {
-                            continue;
-                        }
-
-                        const std::string semester =
-                            semesterFolder.substr(8);
-
-                        for (const auto& examEntry :
-                             fs::directory_iterator(semesterEntry.path()))
-                        {
-                            if (!examEntry.is_directory())
-                            {
-                                continue;
-                            }
-
-                            const std::string examType =
-                                examEntry.path().filename().string();
-
-                            std::vector<std::string> subjects;
-
-                            for (const auto& fileEntry :
-                                 fs::directory_iterator(examEntry.path()))
-                            {
-                                if (fileEntry.is_regular_file() &&
-                                    fileEntry.path().extension() == ".pdf")
-                                {
-                                    subjects.push_back(
-                                        fileEntry.path().stem().string()
-                                    );
-                                }
-                            }
-
-                            std::sort(subjects.begin(), subjects.end());
-
-                            if (!subjects.empty())
-                            {
-                                catalog["papers"][batch][branch][semester][examType] =
-                                    subjects;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        crow::response response(catalog.dump());
-        response.set_header("Content-Type", "application/json");
-        response.set_header("Access-Control-Allow-Origin", "*");
-
-        return response;
-    });
+    return response;
+});
 
     const char* portEnv = std::getenv("PORT");
     const int port = portEnv ? std::stoi(portEnv) : 8080;
