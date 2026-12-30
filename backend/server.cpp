@@ -115,25 +115,26 @@ const std::string cachedCatalog = buildCatalog().dump();
         return "Question Paper Archive Backend is working!";
     });
 
-    CROW_ROUTE(app, "/api/paper/<string>/<string>/<int>/<string>")
-    ([](
-        const crow::request& req,
-        std::string batch,
-        std::string branch,
-        int semester,
-        std::string examType
-    )
+
+CROW_ROUTE(app, "/api/paper/<string>/<string>/<int>/<string>")
+([](
+    const crow::request& req,
+    std::string batch,
+    std::string branch,
+    int semester,
+    std::string examType
+)
+{
+    const char* subjectValue = req.url_params.get("subject");
+
+    if (subjectValue == nullptr)
     {
-        const char* subjectValue = req.url_params.get("subject");
+        return crow::response(400, "Missing subject.");
+    }
 
-        if (subjectValue == nullptr)
-        {
-            return crow::response(400, "Missing subject.");
-        }
+    const std::string subject = subjectValue;
 
-        const std::string subject = subjectValue;
-
-       const std::string path =
+    const std::string path =
         "papers/" +
         batch + "/" +
         branch + "/" +
@@ -142,26 +143,27 @@ const std::string cachedCatalog = buildCatalog().dump();
         examType + "/" +
         subject + ".pdf";
 
-        std::cout << "Paper Path: " << path << std::endl;
+    std::cout << "Paper Path: " << path << std::endl;
 
-        std::ifstream file(path, std::ios::binary);
+    std::ifstream file(path, std::ios::binary);
 
-        if (!file)
-        {
-            return crow::response(404, "PDF not found: " + path);
-        }
+    if (!file)
+    {
+        return crow::response(404, "PDF not found: " + path);
+    }
 
-        std::string pdf(
-            (std::istreambuf_iterator<char>(file)),
-            std::istreambuf_iterator<char>()
-        );
+    std::string pdf(
+        (std::istreambuf_iterator<char>(file)),
+        std::istreambuf_iterator<char>()
+    );
 
-        crow::response response;
-        response.set_header("Content-Type", "application/pdf");
-        response.body = pdf;
+    crow::response response;
+    response.set_header("Content-Type", "application/pdf");
+    response.body = pdf;
 
-        return response;
-    });
+    return response;
+});
+
 
 CROW_ROUTE(app, "/api/catalog")
 ([&cachedCatalog]()
