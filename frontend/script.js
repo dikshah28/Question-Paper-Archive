@@ -92,6 +92,22 @@ async function fetchCatalog() {
     return paperCatalog;
 }
 
+
+/* PRELOAD CATALOG WHEN WEBSITE OPENS */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    fetchCatalog()
+        .then(() => {
+            console.log("Paper catalog preloaded successfully.");
+        })
+        .catch(error => {
+            console.error("Catalog preload failed:", error);
+        });
+
+});
+
+
 async function loadSubjects() {
     const batch = document.getElementById("batch").value;
     const branch = document.getElementById("branch").value;
