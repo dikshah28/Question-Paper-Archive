@@ -107,7 +107,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
-
 async function loadSubjects() {
     const batch = document.getElementById("batch").value;
     const branch = document.getElementById("branch").value;
@@ -126,39 +125,41 @@ async function loadSubjects() {
     try {
         const catalog = await fetchCatalog();
 
-        // Convert a batch such as "2024-2028" to the catalog key "2024".
-       const batchStart = batch.split("-")[0];
+        console.log("Selected:", {
+            batch, branch, semester, examType
+        });
+
+        console.log("Available batches:", Object.keys(catalog));
 
         const subjects =
-           catalog[batch]?.[branch]?.[semester]?.[examType] ?? [];
+            catalog[batch]?.[branch]?.[semester]?.[examType] ?? [];
+
+        console.log("Subjects found:", subjects);
 
         subjectDropdown.replaceChildren(
             new Option(
-                subjects.length ? "Select Subject" : "No papers available for this exam",
+                subjects.length > 0
+                    ? "Select Subject"
+                    : "No papers available for this exam",
                 ""
             )
         );
 
         subjects.forEach(subject => {
-            subjectDropdown.add(new Option(subject, subject));
+            subjectDropdown.add(
+                new Option(subject, subject)
+            );
         });
 
-        if (subjects.length === 0) {
-            console.info("No papers found for:", {
-                batch,
-                branch,
-                semester,
-                examType
-            });
-        }
     } catch (error) {
-        console.error("Unable to load paper catalog:", error);
+        console.error("Catalog loading error:", error);
 
         subjectDropdown.replaceChildren(
             new Option("Unable to load subjects. Please try again.", "")
         );
     }
 }
+
 
 async function selectSubject() {
     const subject = document.getElementById("subject").value;
@@ -174,33 +175,29 @@ async function selectSubject() {
 
     try {
         const catalog = await fetchCatalog();
-        const batchStart = batch.split("-")[0];
 
         const availableSubjects =
             catalog[batch]?.[branch]?.[semester]?.[examType] ?? [];
 
         if (!availableSubjects.includes(subject)) {
-            alert("This paper is not available for the selected exam.");
+            alert("This paper is not available.");
             await loadSubjects();
             return;
         }
 
-
-    const paperUrl = new URL(
-        `${API_BASE}/api/paper/${batch}/${encodeURIComponent(branch)}/${semester}/${encodeURIComponent(examType)}`
-    );
-
+        const paperUrl = new URL(
+            `${API_BASE}/api/paper/${encodeURIComponent(batch)}/${encodeURIComponent(branch)}/${semester}/${encodeURIComponent(examType)}`
+        );
 
         paperUrl.searchParams.set("subject", subject);
 
         window.open(paperUrl.toString(), "_blank");
+
     } catch (error) {
-        console.error("Unable to validate paper:", error);
-        alert("Unable to verify paper availability. Please try again.");
+        console.error(error);
+        alert("Unable to verify paper availability.");
     }
 }
-
-
 
 async function testBackend() {
     try {
